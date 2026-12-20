@@ -83,6 +83,18 @@ test('only allows the moves the page offers', async () => {
   assert.equal(await move('todo'), 200)
 })
 
+test('a person can mark approved and in-progress tasks done', async () => {
+  store.addAgent('Helper')
+  for (const claimed of [false, true]) {
+    const id = await addTask()
+    await send('PATCH', `/api/tasks/${id}`, { status: 'approved' })
+    if (claimed) store.claim(id, 'Helper')
+    const res = await send('PATCH', `/api/tasks/${id}`, { status: 'done' })
+    assert.equal(res.status, 200)
+    assert.equal(JSON.parse(res.text).status, 'done')
+  }
+})
+
 test('blocks other websites', async () => {
   assert.equal((await send('GET', '/api/tasks', undefined, { host: 'evil.example' })).status, 403)
   const plain = await send('POST', '/api/tasks', { title: 'x' }, { 'content-type': 'text/plain' })

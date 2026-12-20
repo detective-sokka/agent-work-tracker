@@ -40,8 +40,8 @@ type Row = {
 // and none of them may approve a task.
 const humanMoves: Record<Status, Status[]> = {
   todo: ['approved', 'cancelled'],
-  approved: ['cancelled'],
-  'in-progress': ['todo', 'cancelled'],
+  approved: ['done', 'cancelled'],
+  'in-progress': ['done', 'todo', 'cancelled'],
   done: [],
   cancelled: ['todo'],
 }

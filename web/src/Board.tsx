@@ -89,6 +89,12 @@ function Board() {
     },
   ]
 
+  const doneButton = (task: Task) => (
+    <button className="btn btn--approve" onClick={() => setStatus(task.id, 'done')}>
+      Done
+    </button>
+  )
+
   const cancelButton = (task: Task) => (
     <button className="btn btn--cancel" onClick={() => setStatus(task.id, 'cancelled')}>
       Cancel
@@ -153,6 +159,7 @@ function Board() {
             <div className="task-list" role="tabpanel">
               {inProgress.map((task) => (
                 <TaskRow key={task.id} task={task} showStatus>
+                  {doneButton(task)}
                   <button
                     className="btn"
                     title="Send back to To do"
@@ -165,6 +172,7 @@ function Board() {
               ))}
               {approved.map((task) => (
                 <TaskRow key={task.id} task={task} showStatus>
+                  {doneButton(task)}
                   {cancelButton(task)}
                 </TaskRow>
               ))}
