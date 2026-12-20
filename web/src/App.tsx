@@ -1,13 +1,7 @@
 import { useState } from 'react'
+import Board from './Board'
 
 type Theme = 'light' | 'dark'
-
-const buckets = [
-  { name: 'Pending', color: 'var(--pending)' },
-  { name: 'Approved', color: 'var(--approved)' },
-  { name: 'In progress', color: 'var(--in-progress)' },
-  { name: 'Done', color: 'var(--done)' },
-]
 
 function App() {
   const [theme, setTheme] = useState<Theme>(
@@ -28,25 +22,12 @@ function App() {
   return (
     <main className="app">
       <header className="app-header">
-        <h1>
-          Vibe <span>Taskboard</span>
-        </h1>
+        <h1>Task Board</h1>
         <button className="theme-toggle" onClick={toggleTheme}>
           {theme === 'dark' ? '☀︎ Light' : '☾ Dark'}
         </button>
       </header>
-      <p className="muted">Hello, world! The board for you and your agents starts here.</p>
-      <div className="buckets">
-        {buckets.map((b) => (
-          <span
-            key={b.name}
-            className="bucket-chip"
-            style={{ '--chip-color': b.color } as React.CSSProperties}
-          >
-            {b.name}
-          </span>
-        ))}
-      </div>
+      <Board />
     </main>
   )
 }

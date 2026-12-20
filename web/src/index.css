@@ -54,9 +54,9 @@ body {
 }
 
 .app {
-  max-width: 720px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 48px 16px;
+  padding: 32px 16px;
 }
 
 .app-header {
@@ -64,15 +64,13 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  margin-bottom: 24px;
 }
 
 .app-header h1 {
   margin: 0;
-  letter-spacing: -0.02em;
-}
-
-.app-header h1 span {
   color: var(--accent);
+  letter-spacing: -0.02em;
 }
 
 .theme-toggle {
@@ -93,33 +91,146 @@ body {
   border-color: var(--accent);
 }
 
-.muted {
+/* Board: four columns side by side; on narrow screens they scroll sideways. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(240px, 1fr));
+  gap: 16px;
+  align-items: start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-height: 60vh;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--col-color);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  backdrop-filter: blur(6px);
+  scroll-snap-align: start;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.column--over {
+  border-color: var(--col-color);
+  background: color-mix(in srgb, var(--col-color) 12%, var(--surface));
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 12px;
+}
+
+.column-header h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.buckets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-.bucket-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 0.9rem;
-}
-
-.bucket-chip::before {
-  content: '';
+.column-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--chip-color);
-  box-shadow: 0 0 10px var(--chip-color);
+  background: var(--col-color);
+  box-shadow: 0 0 10px var(--col-color);
+}
+
+.column-count {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--col-color) 18%, transparent);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 22px;
+  text-align: center;
+}
+
+.column-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.column-empty {
+  margin: 8px 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.card-slot {
+  touch-action: manipulation;
+  cursor: grab;
+}
+
+.card-slot--dragging {
+  opacity: 0.35;
+}
+
+.card {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--col-color);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.card:hover {
+  border-color: var(--col-color);
+}
+
+.card--overlay {
+  cursor: grabbing;
+  transform: rotate(2deg);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.25);
+}
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-id {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.card-assignee {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .board {
+    grid-template-columns: repeat(4, 82vw);
+  }
 }
