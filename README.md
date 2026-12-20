@@ -85,7 +85,7 @@ Don't use `tailscale funnel`, which would put the board on the public internet.
 Give each agent its own token. It is shown only once:
 
 ```bash
-docker compose exec taskboard node src/agents.ts add "Claude"
+docker compose exec taskboard taskboard agents add "Claude"
 ```
 
 Then add the board to the agent as an MCP server. For Claude Code:
@@ -102,11 +102,12 @@ login, any program on this machine can open the page's API and approve tasks.
 
 ## Developing
 
-Run each in its own terminal, then open http://localhost:5173. This uses its own
-database in `server/data`. Stop the Docker version first, as both use port 3000.
+The server is written in Go, and the page in TypeScript with React. Run each in
+its own terminal, then open http://localhost:5173. This uses its own database in
+`server/data`. Stop the Docker version first, as both use port 3000.
 
 ```bash
-cd server && npm install && npm run dev
+cd server && go run .
 ```
 
 ```bash

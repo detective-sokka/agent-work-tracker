@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "server",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "server", "run", "dev"],
+      "runtimeExecutable": "go",
+      "runtimeArgs": ["-C", "server", "run", "."],
       "port": 3000
     },
     {

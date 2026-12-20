@@ -1,20 +1,19 @@
 # AGENTS.md
 
-Two separate npm packages, with no root `package.json`: `server/` (Node 26,
-`node:http`, `node:sqlite`, MCP) and `web/` (React, Vite, plain CSS). One server
-process serves the built page, the JSON API and `/mcp`.
+`server/` is Go (standard library, `modernc.org/sqlite`, the official MCP SDK),
+one `package main`. `web/` is React, Vite and plain CSS, built to static files.
+The Go server serves the built page, the JSON API and `/mcp` on one port.
 
 ## Commands
 
 | Task | Run in `server/` | Run in `web/` |
 | --- | --- | --- |
-| Type-check | `npm run check` | part of `npm run build` |
-| Lint | none | `npm run lint` |
-| All tests | `npm test` | none |
-| One test file | `node --test src/mcp.test.ts` | none |
-| One test | `node --test --test-name-pattern="blocks other websites" src/app.test.ts` | none |
+| Type-check | `go vet ./...` | part of `npm run build` |
+| Format / lint | `gofmt -l .` (must print nothing) | `npm run lint` |
+| All tests | `go test ./...` | none |
+| One test | `go test -run TestBlocksOtherWebsites ./...` | none |
 
-There is no formatter. Match the existing style: no semicolons, single quotes.
+The web code has no formatter. Match its style: no semicolons, single quotes.
 
 ## Don't test against the real board
 
@@ -26,7 +25,7 @@ To try a change, build `web/`, then run a throwaway copy from `server/`. It serv
 the built page at http://localhost:3100 and keeps its data in memory:
 
 ```bash
-PORT=3100 DB_PATH=:memory: npm start
+PORT=3100 DB_PATH=:memory: go run .
 ```
 
 - Never run `docker compose down -v`: it deletes the real tasks.
@@ -39,10 +38,11 @@ PORT=3100 DB_PATH=:memory: npm start
 ## Rules to keep
 
 - **Only a person can approve or cancel.** Never add an MCP tool that does either.
-  Page moves go through `humanMoves` and `store.move`; agent moves are separate
+  Page moves go through `humanMoves` and `Store.Move`; agent moves are separate
   store methods.
-- **Agent moves must stay atomic.** Check status and assignee in the `UPDATE`'s
-  `WHERE` clause, not in a read beforehand, so two agents can't claim one task.
+- **Status changes must stay atomic.** Check the status (and the assignee, for
+  agents) in the `UPDATE`'s `WHERE` clause, through `Store.update`, so two agents
+  can't claim one task.
 - **There is no login**, so these protect the API. Don't loosen them:
   - Compose publishes the port on `127.0.0.1` only.
   - Requests with an unknown `Host` are refused. Extra hosts go in `ALLOWED_HOSTS`
@@ -57,11 +57,12 @@ PORT=3100 DB_PATH=:memory: npm start
 
 ## Gotchas
 
-- Node runs the server's TypeScript directly: no enums, parameter properties or
-  namespaces, and relative imports need the `.ts` extension.
+- The server's defaults (`data/taskboard.db`, `../web/dist`) are relative to
+  the folder it runs in, so run it from `server/`.
+- The Docker image runs as user 1000, which owns the files in the data volume.
 - `CREATE TABLE IF NOT EXISTS` won't change an existing database. A schema change
   needs a migration in `openStore`, as `created_by` has, plus an upgrade test.
-- Statuses are defined in `server/src/store.ts` (the list, titles, moves and SQL
+- Statuses are defined in `server/store.go` (the titles, moves and SQL
   `CHECK`) and again in `web/src/tasks.ts`, with a color per theme in
   `web/src/index.css`. SQLite can't alter a `CHECK`, so a new status means
   rebuilding the table.
@@ -72,7 +73,7 @@ PORT=3100 DB_PATH=:memory: npm start
 
 There is no CI, so run these yourself:
 
-1. `npm run check && npm test` in `server/`.
+1. `gofmt -l . && go vet ./... && go test ./...` in `server/`.
 2. `npm run lint && npm run build` in `web/`.
 3. For page changes, check a throwaway copy at phone width in both themes.
 4. Update `README.md` if setup or the task workflow changed.
