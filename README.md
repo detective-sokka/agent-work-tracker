@@ -68,12 +68,11 @@ restarts and rebuilds. `docker compose down -v` deletes them.
    phone, signed in to the same account.
 2. Run `zsh docker.sh`. It builds and starts the board, then shares it with your
    Tailscale devices and prints its address.
-3. Add that address to `compose.yaml` under `taskboard:`, without `https://`, and
-   run `zsh docker.sh` again:
+3. Put that address, without `https://`, in a file called `.env` next to
+   `compose.yaml`, and run `zsh docker.sh` again:
 
-   ```yaml
-   environment:
-     ALLOWED_HOSTS: your-mac.your-network.ts.net
+   ```
+   ALLOWED_HOSTS=your-mac.your-network.ts.net
    ```
 
 Then open the address on your phone. This machine must be awake.
