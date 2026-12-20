@@ -9,34 +9,23 @@ function Board() {
   const [view, setView] = useState<View>('now')
   const [nowTab, setNowTab] = useState<NowTab>('approval')
 
-  // A task that changes status goes to the back of the list, so newly approved
-  // tasks join the end of the queue.
   const setStatus = (id: string, status: Status) => {
-    setTasks((prev) => {
-      const task = prev.find((t) => t.id === id)
-      if (!task) return prev
-      return [...prev.filter((t) => t.id !== id), { ...task, status, updatedAt: Date.now() }]
-    })
-  }
-
-  const moveToTop = (id: string) => {
-    setTasks((prev) => {
-      const task = prev.find((t) => t.id === id)
-      return task ? [task, ...prev.filter((t) => t.id !== id)] : prev
-    })
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, status, updatedAt: Date.now() } : t)),
+    )
   }
 
   const byStatus = (status: Status) => tasks.filter((t) => t.status === status)
   const needsApproval = byStatus('todo')
   const inProgress = byStatus('in-progress')
-  // Approved tasks wait in queue order for an agent to pick them up.
-  const queued = byStatus('approved')
+  // Approved tasks are available for any agent to pick up.
+  const approved = byStatus('approved')
   const history = tasks
     .filter((t) => t.status === 'done' || t.status === 'cancelled')
     .sort((a, b) => b.updatedAt - a.updatedAt)
 
   const views: { id: View; title: string; count: number }[] = [
-    { id: 'now', title: 'Now', count: needsApproval.length + inProgress.length + queued.length },
+    { id: 'now', title: 'Now', count: needsApproval.length + inProgress.length + approved.length },
     { id: 'history', title: 'History', count: history.length },
   ]
 
@@ -46,7 +35,7 @@ function Board() {
       id: 'progress',
       title: 'In progress',
       status: 'in-progress',
-      count: inProgress.length + queued.length,
+      count: inProgress.length + approved.length,
     },
   ]
 
@@ -122,17 +111,12 @@ function Board() {
                   {cancelButton(task)}
                 </TaskRow>
               ))}
-              {queued.map((task, i) => (
-                <TaskRow key={task.id} task={task} position={i + 1} showStatus>
-                  {i > 0 && (
-                    <button className="btn" onClick={() => moveToTop(task.id)}>
-                      Move to top
-                    </button>
-                  )}
+              {approved.map((task) => (
+                <TaskRow key={task.id} task={task} showStatus>
                   {cancelButton(task)}
                 </TaskRow>
               ))}
-              {inProgress.length + queued.length === 0 && (
+              {inProgress.length + approved.length === 0 && (
                 <p className="empty">Nothing in progress or approved.</p>
               )}
             </div>
@@ -162,12 +146,10 @@ function Board() {
 
 function TaskRow({
   task,
-  position,
   showStatus = false,
   children,
 }: {
   task: Task
-  position?: number
   showStatus?: boolean
   children?: ReactNode
 }) {
@@ -183,7 +165,6 @@ function TaskRow({
       className="task"
       style={{ '--task-color': `var(--${task.status})` } as React.CSSProperties}
     >
-      {position !== undefined && <span className="task-position">{position}</span>}
       <div className="task-main">
         <p className="task-title">{task.title}</p>
         <div className="task-meta">

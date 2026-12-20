@@ -19,7 +19,7 @@ export const statusTitle: Record<Status, string> = {
 
 const minutesAgo = (m: number) => Date.now() - m * 60_000
 
-// Placeholder data until there is a backend. Array order is the Up next queue order.
+// Placeholder data until there is a backend.
 export const sampleTasks: Task[] = [
   { id: 'TB-1', title: 'Set up the API server', assignee: 'Claude', status: 'todo', updatedAt: minutesAgo(5) },
   { id: 'TB-2', title: 'Design the task data model', assignee: 'Claude', status: 'todo', updatedAt: minutesAgo(8) },
