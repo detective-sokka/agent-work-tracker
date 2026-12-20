@@ -27,8 +27,7 @@ Cancelled tasks.
 
 ## Planned architecture
 
-The Docker part works today, except the MCP endpoint. Agent access, Tailscale
-and the tunnel come next.
+The Docker part works today. Tailscale and the tunnel come next.
 
 ```mermaid
 flowchart LR
@@ -64,6 +63,26 @@ Open http://localhost:3000. Tasks are kept in a Docker volume, so they survive
 restarts and rebuilds. `docker compose down -v` deletes them.
 
 There is no login yet, so the board only accepts connections from this machine.
+
+## Connecting an agent
+
+Give each agent its own token. It is shown only once:
+
+```bash
+docker compose exec taskboard node src/agents.ts add "Claude"
+```
+
+Then add the board to the agent as an MCP server. For Claude Code:
+
+```bash
+claude mcp add --scope user --transport http taskboard http://localhost:3000/mcp --header "Authorization: Bearer <token>"
+```
+
+Agents can list, suggest, claim, finish and release tasks, but never approve
+them. To see or remove agents, use `list` or `remove "Claude"` in place of `add`.
+
+The token only limits what an agent does through MCP. Until the board has a
+login, any program on this machine can open the page's API and approve tasks.
 
 ## Developing
 

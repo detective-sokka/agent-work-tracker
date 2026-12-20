@@ -6,11 +6,18 @@
   "scripts": {
     "dev": "node --watch src/index.ts",
     "start": "node src/index.ts",
+    "agents": "node src/agents.ts",
     "check": "tsc",
     "test": "node --test"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^26.6.12",
     "typescript": "~7.0.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
   }
 }

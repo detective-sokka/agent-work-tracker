@@ -234,7 +234,9 @@ function TaskRow({
   showStatus?: boolean
   children?: ReactNode
 }) {
-  const initials = task.assignee
+  // Once claimed, who is doing the work matters more than who suggested it.
+  const agent = task.assignee ?? task.createdBy
+  const initials = agent
     ?.split(' ')
     .map((w) => w[0])
     .join('')
@@ -250,12 +252,12 @@ function TaskRow({
         <p className="task-title">{task.title}</p>
         <div className="task-meta">
           <span className="task-id">{task.id}</span>
-          {task.assignee && (
+          {agent && (
             <>
-              <span className="task-assignee" title={task.assignee}>
+              <span className="task-assignee" title={agent}>
                 {initials}
               </span>
-              <span>{task.assignee}</span>
+              <span>{task.assignee ? agent : `Suggested by ${agent}`}</span>
             </>
           )}
           {showStatus && <span className="task-status-label">{statusTitle[task.status]}</span>}

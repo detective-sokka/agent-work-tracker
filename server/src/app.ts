@@ -1,11 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
-import type { Status, Store } from './store.ts'
+import { createMcp } from './mcp.ts'
+import { MAX_TITLE, type Status, type Store } from './store.ts'
 
 const MAX_BODY = 10_000
-const MAX_TITLE = 200
-const MAX_ASSIGNEE = 50
 
 const contentTypes: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -32,6 +31,7 @@ export function createApp({
   allowedHosts?: string[]
 }) {
   const hosts = new Set(['localhost', '127.0.0.1', '[::1]', ...allowedHosts])
+  const handleMcp = createMcp(store)
 
   return createServer(async (req, res) => {
     try {
@@ -41,11 +41,13 @@ export function createApp({
       if (!hosts.has(host)) throw new HttpError(403, 'Host not allowed')
 
       const path = (req.url ?? '/').split('?')[0]
-      if (path.startsWith('/api/')) await handleApi(req, res, path, store)
+      if (path === '/mcp') await handleMcp(req, res)
+      else if (path.startsWith('/api/')) await handleApi(req, res, path, store)
       else await serveFile(req, res, path, webDir)
     } catch (err) {
       const status = err instanceof HttpError ? err.status : 500
       if (status === 500) console.error(err)
+      if (res.headersSent) return res.destroy()
       sendJson(res, status, { error: status === 500 ? 'Server error' : (err as Error).message })
     }
   })
@@ -60,7 +62,7 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, path: string
       const body = await readJson(req)
       const title = text(body.title, 'title', MAX_TITLE)
       if (!title) throw new HttpError(400, 'title is required')
-      return sendJson(res, 201, store.add(title, text(body.assignee, 'assignee', MAX_ASSIGNEE)))
+      return sendJson(res, 201, store.add(title))
     }
     throw new HttpError(405, 'Method not allowed')
   }

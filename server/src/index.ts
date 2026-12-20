@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { createApp } from './app.ts'
+import { dbPath } from './config.ts'
 import { openStore } from './store.ts'
 
 const root = join(import.meta.dirname, '..')
@@ -7,7 +8,7 @@ const port = Number(process.env.PORT ?? 3000)
 // Local only by default. Docker sets 0.0.0.0 and limits access when publishing the port.
 const host = process.env.HOST ?? '127.0.0.1'
 
-const store = openStore(process.env.DB_PATH ?? join(root, 'data', 'taskboard.db'))
+const store = openStore(dbPath)
 const app = createApp({
   store,
   webDir: process.env.WEB_DIR ?? join(root, '..', 'web', 'dist'),

@@ -3,6 +3,9 @@ export type Status = 'todo' | 'approved' | 'in-progress' | 'done' | 'cancelled'
 export type Task = {
   id: string
   title: string
+  // The agent that suggested the task; null when it was added from the page.
+  createdBy: string | null
+  // The agent that claimed the task.
   assignee: string | null
   status: Status
   // When the status last changed; History lists newest first.

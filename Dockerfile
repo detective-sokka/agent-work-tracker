@@ -5,11 +5,12 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-# The server has no runtime dependencies: Node runs the TypeScript directly.
+# Node runs the server's TypeScript directly, so it needs no build step.
 FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 DB_PATH=/data/taskboard.db WEB_DIR=/app/web
-COPY server/package.json ./
+COPY server/package.json server/package-lock.json ./
+RUN npm ci --omit=dev
 COPY server/src ./src
 COPY --from=web /web/dist ./web
 RUN mkdir /data && chown node:node /data
