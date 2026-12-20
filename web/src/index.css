@@ -93,21 +93,18 @@ body {
   border-color: var(--accent);
 }
 
-/* Status tabs; on narrow screens they scroll sideways. */
+/* View tabs: Now and History. */
 .tabs {
   display: flex;
   gap: 8px;
-  margin-bottom: 20px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  margin-bottom: 24px;
 }
 
 .tab {
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
@@ -118,23 +115,14 @@ body {
   transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
 
-.tab::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--tab-color);
-  box-shadow: 0 0 10px var(--tab-color);
-}
-
 .tab:hover {
-  border-color: var(--tab-color);
+  border-color: var(--accent);
   color: var(--text);
 }
 
 .tab[aria-selected='true'] {
-  border-color: var(--tab-color);
-  background: color-mix(in srgb, var(--tab-color) 16%, var(--surface));
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
   color: var(--text);
   font-weight: 600;
 }
@@ -143,7 +131,63 @@ body {
   min-width: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tab-color) 20%, transparent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Sub-tabs inside Now: underlined in their status color. */
+.subtabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.subtab::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--subtab-color);
+  box-shadow: 0 0 8px var(--subtab-color);
+}
+
+.subtab:hover {
+  color: var(--text);
+}
+
+.subtab[aria-selected='true'] {
+  border-bottom-color: var(--subtab-color);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.subtab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--subtab-color) 20%, transparent);
   color: var(--text);
   font-size: 0.75rem;
   font-weight: 600;
@@ -157,7 +201,7 @@ body {
   gap: 10px;
 }
 
-.task-list-empty {
+.empty {
   margin: 24px 4px;
   color: var(--muted);
 }
@@ -165,13 +209,26 @@ body {
 .task {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding: 14px 16px;
   border: 1px solid var(--border);
   border-left: 4px solid var(--task-color);
   border-radius: 10px;
   background: var(--surface);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.task-position {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--task-color) 18%, transparent);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .task-main {
@@ -186,6 +243,7 @@ body {
 
 .task-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   color: var(--muted);
@@ -193,6 +251,7 @@ body {
 }
 
 .task-id {
+  margin-right: 6px;
   font-weight: 600;
   letter-spacing: 0.03em;
 }
@@ -202,7 +261,6 @@ body {
   place-items: center;
   width: 22px;
   height: 22px;
-  margin-left: 6px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-text);
@@ -210,26 +268,73 @@ body {
   font-weight: 700;
 }
 
-.task-status {
+.task-status-label {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--task-color) 18%, transparent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.task-actions {
+  display: flex;
   flex-shrink: 0;
-  padding: 8px 32px 8px 12px;
-  border: 1px solid var(--task-color);
+  gap: 8px;
+}
+
+.btn {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E")
-      no-repeat right 12px center,
-    color-mix(in srgb, var(--task-color) 12%, var(--surface));
+  background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 0.9rem;
-  appearance: none;
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--muted);
+}
+
+.btn--approve {
+  border-color: var(--approved);
+  background: color-mix(in srgb, var(--approved) 18%, var(--surface));
+}
+
+.btn--approve:hover {
+  border-color: var(--approved);
+  background: color-mix(in srgb, var(--approved) 30%, var(--surface));
+}
+
+.btn--cancel {
+  color: var(--cancelled);
+}
+
+.btn--cancel:hover {
+  border-color: var(--cancelled);
 }
 
 @media (max-width: 560px) {
+  .subtab {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 6px;
+  }
+
   .task {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .task-actions {
+    width: 100%;
+  }
+
+  .task-actions .btn {
+    flex: 1;
+    padding: 10px 14px;
   }
 }

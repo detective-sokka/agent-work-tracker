@@ -17,8 +17,12 @@ Each task has one of five statuses, shown as tabs:
 | **Cancelled**   | Not going to happen.                                       | Me |
 
 The usual flow is **To do → Approved → In progress → Done**, with **Cancelled**
-as the way out. Each task's dropdown lets me set it to To do, Approved or
-Cancelled.
+as the way out.
+
+The board has two views. **Now** has two tabs: **Needs approval** (Approve or
+Cancel) and **In progress**, which lists what agents are working on (Stop or
+Cancel) followed by approved tasks in the order agents will pick them up (Move
+to top). **History** holds Done and Cancelled tasks.
 
 ## Running it
 
