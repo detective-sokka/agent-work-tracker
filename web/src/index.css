@@ -11,11 +11,11 @@
   --accent: #d9541e;
   --accent-text: #fffaf1;
 
-  --pending: #b07a00;
+  --todo: #b07a00;
   --approved: #0f8577;
   --in-progress: #6a45d4;
   --done: #2c8a3c;
-  --denied: #c2334f;
+  --cancelled: #c2334f;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
@@ -37,11 +37,11 @@
   --accent: #ff9e64;
   --accent-text: #15121f;
 
-  --pending: #f5c451;
+  --todo: #f5c451;
   --approved: #5ad1c4;
   --in-progress: #b18cff;
   --done: #7ddc87;
-  --denied: #ff6b8b;
+  --cancelled: #ff6b8b;
 }
 
 body {

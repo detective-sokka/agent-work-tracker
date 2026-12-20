@@ -3,7 +3,7 @@ import { manualStatuses, sampleTasks, statusTitle, statuses, type Status, type T
 
 function Board() {
   const [tasks, setTasks] = useState<Task[]>(sampleTasks)
-  const [activeTab, setActiveTab] = useState<Status>('pending')
+  const [activeTab, setActiveTab] = useState<Status>('todo')
 
   const setStatus = (id: string, status: Status) => {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)))
