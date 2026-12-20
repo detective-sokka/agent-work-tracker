@@ -3,6 +3,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -19,8 +20,19 @@ import (
 
 const usage = "usage: taskboard [agents add <name> | agents list | agents remove <name>]"
 
+// Defaults for settings that aren't set in the environment.
+const (
+	defaultDBPath = "data/taskboard.db"
+	// Local only by default. Docker sets 0.0.0.0 and limits access when publishing the port.
+	defaultHost   = "127.0.0.1"
+	defaultPort   = "3000"
+	defaultWebDir = "../web/dist"
+)
+
+const maxAgentNameLen = 50
+
 func main() {
-	store, err := OpenStore(env("DB_PATH", "data/taskboard.db"))
+	store, err := OpenStore(cmp.Or(os.Getenv("DB_PATH"), defaultDBPath))
 	if err == nil {
 		switch {
 		case len(os.Args) == 1:
@@ -45,11 +57,10 @@ func serve(store *Store) error {
 			hosts = append(hosts, host)
 		}
 	}
-	// Local only by default. Docker sets 0.0.0.0 and limits access when publishing the port.
-	port := env("PORT", "3000")
+	port := cmp.Or(os.Getenv("PORT"), defaultPort)
 	server := &http.Server{
-		Addr:    net.JoinHostPort(env("HOST", "127.0.0.1"), port),
-		Handler: newApp(store, env("WEB_DIR", "../web/dist"), hosts),
+		Addr:    net.JoinHostPort(cmp.Or(os.Getenv("HOST"), defaultHost), port),
+		Handler: newApp(store, cmp.Or(os.Getenv("WEB_DIR"), defaultWebDir), hosts),
 	}
 
 	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -72,8 +83,8 @@ func manageAgents(store *Store, args []string) error {
 	}
 	switch {
 	case command == "add" && name != "":
-		if utf8.RuneCountInString(name) > 50 {
-			return errors.New("use a name of 50 characters or fewer")
+		if utf8.RuneCountInString(name) > maxAgentNameLen {
+			return fmt.Errorf("use a name of %d characters or fewer", maxAgentNameLen)
 		}
 		token, err := store.AddAgent(name)
 		if err != nil {
@@ -104,11 +115,4 @@ func manageAgents(store *Store, args []string) error {
 		return errors.New(usage)
 	}
 	return nil
-}
-
-func env(name, fallback string) string {
-	if value := os.Getenv(name); value != "" {
-		return value
-	}
-	return fallback
 }
