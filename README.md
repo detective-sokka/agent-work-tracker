@@ -25,6 +25,33 @@ The board has two views. **Now** has a **Needs approval** tab and an **In
 progress** tab (in-progress and approved tasks). **History** holds Done and
 Cancelled tasks.
 
+## Planned architecture
+
+Only the web page exists so far, with sample data. The plan is to self-host it
+like this:
+
+```mermaid
+flowchart LR
+  laptop["You on laptop<br/>(browser)"]
+  phone["You on phone<br/>(mobile data)"]
+  local["Local agent"]
+  online["Online agent"]
+  tunnel["HTTPS tunnel<br/>(agent endpoint only)"]
+
+  subgraph docker["Docker on your laptop"]
+    web["Web page + API"]
+    mcp["MCP endpoint<br/>(token per agent)"]
+    db[("SQLite")]
+    web --> db
+    mcp --> db
+  end
+
+  laptop -->|localhost| web
+  phone -->|Tailscale| web
+  local -->|localhost| mcp
+  online --> tunnel --> mcp
+```
+
 ## Running it
 
 ```bash
