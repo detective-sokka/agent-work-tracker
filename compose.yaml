@@ -1,5 +1,7 @@
 services:
   taskboard:
+    image: taskboard-image
+    container_name: taskboard-container
     build: .
     ports:
       # Only this machine can connect. There is no login yet, so don't open it wider.
@@ -7,6 +9,7 @@ services:
     volumes:
       - taskboard-data:/data
     restart: unless-stopped
+    tty: true
 
 volumes:
   taskboard-data:

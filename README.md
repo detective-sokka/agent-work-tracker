@@ -6,14 +6,14 @@ It's vibe coded with [Claude Code](https://claude.com/claude-code).
 
 ## The workflow
 
-Each task has one of five statuses, shown as tabs:
+Each task has one of five statuses:
 
 | Status          | Meaning                                                    | Set by |
 | --------------- | ---------------------------------------------------------- | ------ |
 | **To do**       | Queued up, waiting for approval. Agents must not start it. | Agents or me |
 | **Approved**    | Cleared to go. Agents can start working on it.             | Me |
 | **In progress** | An agent is working on it.                                 | Agents |
-| **Done**        | Finished.                                                  | Agents |
+| **Done**        | Finished.                                                  | Agents or me |
 | **Cancelled**   | Not going to happen.                                       | Me |
 
 The usual flow is **To do → Approved → In progress → Done**, with **Cancelled**
@@ -25,9 +25,9 @@ The board has two views. **Now** has a **Needs approval** tab and an **In
 progress** tab (in-progress and approved tasks). **History** holds Done and
 Cancelled tasks.
 
-## Planned architecture
+## Architecture
 
-The Docker part works today. Tailscale and the tunnel come next.
+The tunnel for online agents isn't built yet.
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,24 @@ docker compose up -d --build
 Open http://localhost:3000. Tasks are kept in a Docker volume, so they survive
 restarts and rebuilds. `docker compose down -v` deletes them.
 
-There is no login yet, so the board only accepts connections from this machine.
+## Using it on your phone
+
+1. Install [Tailscale](https://tailscale.com/download) on this machine and your
+   phone, signed in to the same account.
+2. Run `zsh docker.sh`. It builds and starts the board, then shares it with your
+   Tailscale devices and prints its address.
+3. Add that address to `compose.yaml` under `taskboard:`, without `https://`, and
+   run `zsh docker.sh` again:
+
+   ```yaml
+   environment:
+     ALLOWED_HOSTS: your-mac.your-network.ts.net
+   ```
+
+Then open the address on your phone. This machine must be awake.
+
+There is no login yet, so any device on your Tailscale network can approve tasks.
+Don't use `tailscale funnel`, which would put the board on the public internet.
 
 ## Connecting an agent
 
