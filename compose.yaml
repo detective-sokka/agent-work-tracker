@@ -1,0 +1,12 @@
+services:
+  taskboard:
+    build: .
+    ports:
+      # Only this machine can connect. There is no login yet, so don't open it wider.
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - taskboard-data:/data
+    restart: unless-stopped
+
+volumes:
+  taskboard-data:

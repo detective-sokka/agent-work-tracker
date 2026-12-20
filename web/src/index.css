@@ -206,6 +206,36 @@ body {
   color: var(--muted);
 }
 
+.error {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--cancelled);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cancelled) 12%, var(--surface));
+}
+
+.add-task {
+  display: flex;
+  gap: 8px;
+}
+
+/* 16px text stops iPhones zooming in when the box is tapped. */
+.add-task input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.add-task input::placeholder {
+  color: var(--muted);
+}
+
 .task {
   display: flex;
   align-items: center;
@@ -224,6 +254,7 @@ body {
 }
 
 .task-title {
+  overflow-wrap: anywhere;
   margin: 0 0 8px;
   font-size: 1rem;
 }
@@ -281,6 +312,11 @@ body {
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .btn:hover {

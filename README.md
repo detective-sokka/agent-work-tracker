@@ -27,8 +27,8 @@ Cancelled tasks.
 
 ## Planned architecture
 
-Only the web page exists so far, with sample data. The plan is to self-host it
-like this:
+The Docker part works today, except the MCP endpoint. Agent access, Tailscale
+and the tunnel come next.
 
 ```mermaid
 flowchart LR
@@ -54,10 +54,26 @@ flowchart LR
 
 ## Running it
 
+With [Docker](https://www.docker.com/) running:
+
 ```bash
-cd web
-npm install
-npm run dev
+docker compose up -d --build
 ```
 
-Open http://localhost:5173.
+Open http://localhost:3000. Tasks are kept in a Docker volume, so they survive
+restarts and rebuilds. `docker compose down -v` deletes them.
+
+There is no login yet, so the board only accepts connections from this machine.
+
+## Developing
+
+Run each in its own terminal, then open http://localhost:5173. This uses its own
+database in `server/data`. Stop the Docker version first, as both use port 3000.
+
+```bash
+cd server && npm install && npm run dev
+```
+
+```bash
+cd web && npm install && npm run dev
+```

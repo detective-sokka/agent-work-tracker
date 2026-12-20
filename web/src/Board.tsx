@@ -1,19 +1,69 @@
-import { useState, type ReactNode } from 'react'
-import { sampleTasks, statusTitle, type Status, type Task } from './tasks'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { addTask, fetchTasks, moveTask, statusTitle, type Status, type Task } from './tasks'
+
+const REFRESH_MS = 3000
 
 type View = 'now' | 'history'
 type NowTab = 'approval' | 'progress'
 
 function Board() {
-  const [tasks, setTasks] = useState<Task[]>(sampleTasks)
+  const [tasks, setTasks] = useState<Task[] | null>(null)
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
   const [view, setView] = useState<View>('now')
   const [nowTab, setNowTab] = useState<NowTab>('approval')
 
-  const setStatus = (id: string, status: Status) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, status, updatedAt: Date.now() } : t)),
-    )
+  // Only the latest request may update the page, so a slow refresh can't undo a newer one.
+  const latestLoad = useRef(0)
+  const load = useCallback(async () => {
+    const current = ++latestLoad.current
+    try {
+      const next = await fetchTasks()
+      if (current !== latestLoad.current) return
+      setTasks(next)
+      setLoadError('')
+    } catch (err) {
+      if (current === latestLoad.current) setLoadError((err as Error).message)
+    }
+  }, [])
+
+  // Agents change tasks too, so keep refreshing while the page is visible.
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden) void load()
+    }
+    refresh()
+    const timer = setInterval(refresh, REFRESH_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [load])
+
+  const run = async (action: () => Promise<unknown>) => {
+    setActionError('')
+    try {
+      await action()
+      return true
+    } catch (err) {
+      setActionError((err as Error).message)
+      return false
+    } finally {
+      await load()
+    }
   }
+
+  const setStatus = (id: string, status: Status) => run(() => moveTask(id, status))
+
+  const error = loadError || actionError
+  const errorMessage = error && (
+    <p className="error" role="alert">
+      {error}
+    </p>
+  )
+
+  if (!tasks) return errorMessage || <p className="empty">Loading tasks…</p>
 
   const byStatus = (status: Status) => tasks.filter((t) => t.status === status)
   const needsApproval = byStatus('todo')
@@ -47,6 +97,7 @@ function Board() {
 
   return (
     <>
+      {errorMessage}
       <nav className="tabs" role="tablist">
         {views.map((v) => (
           <button
@@ -82,6 +133,7 @@ function Board() {
 
           {nowTab === 'approval' ? (
             <div className="task-list" role="tabpanel">
+              <AddTask onAdd={(title) => run(() => addTask(title))} />
               {needsApproval.map((task) => (
                 <TaskRow key={task.id} task={task}>
                   <button
@@ -144,6 +196,35 @@ function Board() {
   )
 }
 
+function AddTask({ onAdd }: { onAdd: (title: string) => Promise<boolean> }) {
+  const [title, setTitle] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!title.trim() || saving) return
+    setSaving(true)
+    if (await onAdd(title)) setTitle('')
+    setSaving(false)
+  }
+
+  return (
+    <form className="add-task" onSubmit={submit}>
+      <input
+        aria-label="New task"
+        placeholder="Add a task…"
+        maxLength={200}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        readOnly={saving}
+      />
+      <button className="btn" disabled={!title.trim() || saving}>
+        Add
+      </button>
+    </form>
+  )
+}
+
 function TaskRow({
   task,
   showStatus = false,
@@ -154,7 +235,7 @@ function TaskRow({
   children?: ReactNode
 }) {
   const initials = task.assignee
-    .split(' ')
+    ?.split(' ')
     .map((w) => w[0])
     .join('')
     .slice(0, 2)
@@ -169,10 +250,14 @@ function TaskRow({
         <p className="task-title">{task.title}</p>
         <div className="task-meta">
           <span className="task-id">{task.id}</span>
-          <span className="task-assignee" title={task.assignee}>
-            {initials}
-          </span>
-          <span>{task.assignee}</span>
+          {task.assignee && (
+            <>
+              <span className="task-assignee" title={task.assignee}>
+                {initials}
+              </span>
+              <span>{task.assignee}</span>
+            </>
+          )}
           {showStatus && <span className="task-status-label">{statusTitle[task.status]}</span>}
         </div>
       </div>
