@@ -1,25 +1,125 @@
+/* Light — "Paper": the Midnight palette flipped. Cream page, ink text. */
 :root {
+  color-scheme: light;
+  --bg: #f6efe3;
+  --glow-1: #ffd6b0;
+  --glow-2: #e4d9ff;
+  --surface: #fffaf1;
+  --border: #e4d8c4;
+  --text: #15121f;
+  --muted: #6b6380;
+  --accent: #d9541e;
+  --accent-text: #fffaf1;
+
+  --pending: #b07a00;
+  --approved: #0f8577;
+  --in-progress: #6a45d4;
+  --done: #2c8a3c;
+
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
-  color: #1f2328;
-  background: #ffffff;
+  color: var(--text);
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #e6edf3;
-    background: #0d1117;
-  }
+/* Dark — "Midnight": ink-violet page, cream text, glowing bucket colors. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #15121f;
+  --glow-1: #3a1f4f;
+  --glow-2: #1d2a4f;
+  --surface: #1f1a2e;
+  --border: #2f2844;
+  --text: #f6efe3;
+  --muted: #a89fbf;
+  --accent: #ff9e64;
+  --accent-text: #15121f;
+
+  --pending: #f5c451;
+  --approved: #5ad1c4;
+  --in-progress: #b18cff;
+  --done: #7ddc87;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  background:
+    radial-gradient(60vmax 60vmax at 0% 0%, var(--glow-1), transparent 60%),
+    radial-gradient(60vmax 60vmax at 100% 100%, var(--glow-2), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  transition: background-color 0.3s, color 0.3s;
 }
 
 .app {
   max-width: 720px;
   margin: 0 auto;
   padding: 48px 16px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.app-header h1 {
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.app-header h1 span {
+  color: var(--accent);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.buckets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.bucket-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.bucket-chip::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--chip-color);
+  box-shadow: 0 0 10px var(--chip-color);
 }
