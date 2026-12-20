@@ -27,7 +27,8 @@ Cancelled tasks.
 
 ## Architecture
 
-The tunnel for online agents isn't built yet.
+One Go server serves the page, its API and the agents' MCP endpoint, all on
+port 3000. The tunnel for online agents isn't built yet.
 
 ```mermaid
 flowchart LR
@@ -102,9 +103,13 @@ login, any program on this machine can open the page's API and approve tasks.
 
 ## Developing
 
-The server is written in Go, and the page in TypeScript with React. Run each in
-its own terminal, then open http://localhost:5173. This uses its own database in
-`server/data`. Stop the Docker version first, as both use port 3000.
+The server is written in Go and the page in TypeScript with React, so you need
+Go 1.27 and Node. Run each in its own terminal, then open http://localhost:5173.
+This uses its own database in `server/data`. Stop the Docker version first, as
+both use port 3000.
+
+The page reloads when you edit it, but the server doesn't: stop it and run
+`go run .` again after changing Go code.
 
 ```bash
 cd server && go run .

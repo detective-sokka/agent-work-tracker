@@ -60,8 +60,10 @@ PORT=3100 DB_PATH=:memory: go run .
 - The server's defaults (`data/taskboard.db`, `../web/dist`) are relative to
   the folder it runs in, so run it from `server/`.
 - The Docker image runs as user 1000, which owns the files in the data volume.
+- `go run .` doesn't restart when Go files change; stop and rerun it.
+- Node is only needed to build `web/`; the running board has no Node.
 - `CREATE TABLE IF NOT EXISTS` won't change an existing database. A schema change
-  needs a migration in `openStore`, as `created_by` has, plus an upgrade test.
+  needs a migration in `OpenStore`, as `created_by` has, plus an upgrade test.
 - Statuses are defined in `server/store.go` (the titles, moves and SQL
   `CHECK`) and again in `web/src/tasks.ts`, with a color per theme in
   `web/src/index.css`. SQLite can't alter a `CHECK`, so a new status means
