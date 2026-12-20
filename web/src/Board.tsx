@@ -1,102 +1,53 @@
 import { useState } from 'react'
-import {
-  DndContext,
-  DragOverlay,
-  PointerSensor,
-  TouchSensor,
-  useDraggable,
-  useDroppable,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-  type DragStartEvent,
-} from '@dnd-kit/core'
-import { columns, sampleTasks, type Status, type Task } from './tasks'
+import { manualStatuses, sampleTasks, statusTitle, statuses, type Status, type Task } from './tasks'
 
 function Board() {
   const [tasks, setTasks] = useState<Task[]>(sampleTasks)
-  const [activeTask, setActiveTask] = useState<Task | null>(null)
+  const [activeTab, setActiveTab] = useState<Status>('pending')
 
-  // Small movement threshold so clicks don't start a drag; on touch, press-and-hold
-  // so the columns can still be scrolled with a swipe.
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
-  )
-
-  const handleDragStart = ({ active }: DragStartEvent) => {
-    setActiveTask(tasks.find((t) => t.id === active.id) ?? null)
+  const setStatus = (id: string, status: Status) => {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)))
   }
 
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    setActiveTask(null)
-    if (!over) return
-    const status = over.id as Status
-    setTasks((prev) => prev.map((t) => (t.id === active.id ? { ...t, status } : t)))
-  }
+  const visible = tasks.filter((t) => t.status === activeTab)
 
   return (
-    <DndContext
-      sensors={sensors}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-      onDragCancel={() => setActiveTask(null)}
-    >
-      <div className="board">
-        {columns.map((col) => (
-          <Column
-            key={col.status}
-            status={col.status}
-            title={col.title}
-            tasks={tasks.filter((t) => t.status === col.status)}
-          />
+    <>
+      <nav className="tabs" role="tablist">
+        {statuses.map(({ status, title }) => (
+          <button
+            key={status}
+            role="tab"
+            aria-selected={status === activeTab}
+            className="tab"
+            style={{ '--tab-color': `var(--${status})` } as React.CSSProperties}
+            onClick={() => setActiveTab(status)}
+          >
+            {title}
+            <span className="tab-count">{tasks.filter((t) => t.status === status).length}</span>
+          </button>
         ))}
-      </div>
-      <DragOverlay>{activeTask && <TaskCard task={activeTask} overlay />}</DragOverlay>
-    </DndContext>
-  )
-}
+      </nav>
 
-function Column({ status, title, tasks }: { status: Status; title: string; tasks: Task[] }) {
-  const { setNodeRef, isOver } = useDroppable({ id: status })
-
-  return (
-    <section
-      ref={setNodeRef}
-      className={`column${isOver ? ' column--over' : ''}`}
-      style={{ '--col-color': `var(--${status})` } as React.CSSProperties}
-    >
-      <header className="column-header">
-        <span className="column-dot" />
-        <h2>{title}</h2>
-        <span className="column-count">{tasks.length}</span>
-      </header>
-      <div className="column-cards">
-        {tasks.map((task) => (
-          <DraggableCard key={task.id} task={task} />
+      <section className="task-list" role="tabpanel">
+        {visible.map((task) => (
+          <TaskRow key={task.id} task={task} onStatusChange={setStatus} />
         ))}
-        {tasks.length === 0 && <p className="column-empty">No tasks</p>}
-      </div>
-    </section>
+        {visible.length === 0 && (
+          <p className="task-list-empty">No {statusTitle(activeTab).toLowerCase()} tasks.</p>
+        )}
+      </section>
+    </>
   )
 }
 
-function DraggableCard({ task }: { task: Task }) {
-  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({ id: task.id })
-
-  return (
-    <div
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      className={isDragging ? 'card-slot card-slot--dragging' : 'card-slot'}
-    >
-      <TaskCard task={task} />
-    </div>
-  )
-}
-
-function TaskCard({ task, overlay = false }: { task: Task; overlay?: boolean }) {
+function TaskRow({
+  task,
+  onStatusChange,
+}: {
+  task: Task
+  onStatusChange: (id: string, status: Status) => void
+}) {
   const initials = task.assignee
     .split(' ')
     .map((w) => w[0])
@@ -104,18 +55,41 @@ function TaskCard({ task, overlay = false }: { task: Task; overlay?: boolean }) 
     .slice(0, 2)
     .toUpperCase()
 
+  // In progress and Done are set by agents, so they appear only to show a task's current state.
+  const isManual = manualStatuses.includes(task.status)
+
   return (
     <article
-      className={overlay ? 'card card--overlay' : 'card'}
-      style={{ '--col-color': `var(--${task.status})` } as React.CSSProperties}
+      className="task"
+      style={{ '--task-color': `var(--${task.status})` } as React.CSSProperties}
     >
-      <p className="card-title">{task.title}</p>
-      <footer className="card-footer">
-        <span className="card-id">{task.id}</span>
-        <span className="card-assignee" title={task.assignee}>
-          {initials}
-        </span>
-      </footer>
+      <div className="task-main">
+        <p className="task-title">{task.title}</p>
+        <div className="task-meta">
+          <span className="task-id">{task.id}</span>
+          <span className="task-assignee" title={task.assignee}>
+            {initials}
+          </span>
+          <span className="task-assignee-name">{task.assignee}</span>
+        </div>
+      </div>
+      <select
+        className="task-status"
+        aria-label={`Status of ${task.id}`}
+        value={task.status}
+        onChange={(e) => onStatusChange(task.id, e.target.value as Status)}
+      >
+        {!isManual && (
+          <option value={task.status} disabled>
+            {statusTitle(task.status)}
+          </option>
+        )}
+        {manualStatuses.map((status) => (
+          <option key={status} value={status}>
+            {statusTitle(status)}
+          </option>
+        ))}
+      </select>
     </article>
   )
 }
